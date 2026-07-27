@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Deteksi Ngambek v2.0 🖤</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0b0b0c;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ================= PARTIKEL ROMANTIS ================= */
+        .romantic-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 5.5s linear infinite;
+            z-index: 1;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) scale(0.8) rotate(-5deg); opacity: 0; }
+            15% { opacity: 0.75; filter: drop-shadow(0 0 8px rgba(234, 76, 137, 0.6)); }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1.1) rotate(5deg); opacity: 0; }
+        }
+
+        /* ================= INTRO ANIMASI: VENOM DOLLS STYLE ================= */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .venom-container {
+            position: relative;
+            width: 1000px;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .neon-glow-bg {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(234, 76, 137, 0.35) 0%, transparent 70%);
+            filter: blur(20px);
+            opacity: 0;
+            animation: flashGlow 1.2s 0.8s forwards;
+            z-index: 2;
+        }
+
+        @keyframes flashGlow {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0.6; transform: scale(1); }
+        }
+
+        .side-left {
+            position: absolute;
+            transform: translateX(-150vw);
+            animation: crashLeft 1s cubic-bezier(0.175, 0.885, 0.32, 1.15) 0.3s forwards;
+            z-index: 5;
+        }
+
+        .side-right {
+            position: absolute;
+            transform: translateX(150vw);
+            animation: crashRight 1s cubic-bezier(0.175, 0.885, 0.32, 1.15) 0.3s forwards;
+            z-index: 5;
+        }
+
+        .center-piece {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0.3);
+            animation: slamCenter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.9s forwards;
+            z-index: 10; 
+        }
+
+        .sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            animation: fadeInSparkles 1s 1.2s forwards;
+            z-index: 7;
+            pointer-events: none;
+        }
+
+        @keyframes crashLeft {
+            0% { transform: translateX(-100vw); }
+            85% { transform: translateX(15px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes crashRight {
+            0% { transform: translateX(100vw); }
+            85% { transform: translateX(-15px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes slamCenter {
+            0% { opacity: 0; transform: scale(0.3); }
+            70% { opacity: 1; transform: scale(1.1); filter: drop-shadow(0 0 30px #ea4c89); }
+            100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 15px rgba(234,76,137,0.6)); }
+        }
+
+        @keyframes fadeInSparkles {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .goth-text {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-weight: bold;
+            text-shadow: 0px 4px 12px rgba(0, 0, 0, 1), 0px 0px 8px rgba(234, 76, 137, 0.6);
+            letter-spacing: 2px;
+        }
+
+        /* ================= HALAMAN 1: KOTAK BUJUKAN ================= */
+        .card-bujuk {
+            background: #141416;
+            border: 1px solid #2a2a2e;
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            z-index: 10;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            display: none;
+            opacity: 0;
+        }
+
+        .neon-heart {
+            font-size: 50px;
+            animation: pulse 1.5s infinite;
+            filter: drop-shadow(0 0 15px #ea4c89);
+            margin-bottom: 20px;
+            color: #ea4c89;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.3;
+        }
+
+        .desc-bujuk {
+            color: #9aa0a6;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn-yes {
+            background: #ea4c89;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(234, 76, 137, 0.4);
+            font-size: 14px;
+            width: 90%;
+            transition: transform 0.2s;
+        }
+        .btn-yes:hover { transform: scale(1.02); }
+
+        .btn-no {
+            background: #232329;
+            color: #767680;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        /* ================= HALAMAN 2: PREMIUM DASHBOARD ================= */
+        .dashboard-container {
+            display: none;
+            width: 96vw;
+            max-width: 1200px;
+            max-height: 94vh;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 14px;
+            z-index: 10;
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+
+        .dash-box {
+            background: #141416;
+            border: 1px solid #232326;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-left { justify-content: space-between; }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+        .brand-logo span { color: #ea4c89; }
+        
+        .main-headline {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-top: 20px;
+            letter-spacing: -1px;
+        }
+        .main-headline span { color: #ea4c89; }
+        
+        .sub-headline {
+            color: #83838e;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+        
+        .avatar-group {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+            gap: -8px;
+        }
+        .avatar-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #141416;
+            background: #2a2a30;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            margin-left: -6px;
+        }
+        .avatar-circle:first-child { margin-left: 0; }
+        .avatar-plus {
+            background: none;
+            border: 1px dashed #444;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .game-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .game-item {
+            background: #1a1a1e;
+            border: 1px solid #252529;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .game-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #ea4c8920;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ea4c89;
+            font-size: 14px;
+        }
+        .game-info h4 { font-size: 11.5px; font-weight: 700; }
+        .game-info p { font-size: 10px; color: #686870; margin-top: 2px; }
+
+        .panel-center {
+            position: relative;
+            background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 20%, rgba(11, 11, 12, 0.95) 95%), 
+                              url('577c7651df9a571f569d8edbeeddf170.jpg');
+            background-size: cover;
+            background-position: center;
+            border: 1px solid #2d2026;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 30px;
+            align-items: center;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.6);
+        }
+        .center-title {
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-align: center;
+            line-height: 1;
+            text-transform: uppercase;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+        .center-subtitle {
+            color: #ea4c89;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .center-tags {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            background: rgba(0,0,0,0.5);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .tag-item { font-size: 9.5px; color: #b5b5be; font-weight: 600; text-transform: uppercase;}
+
+        .panel-right { gap: 14px; padding: 0; background: none; border: none; }
+        .right-top-box {
+            background: #141416;
+            border: 1px solid #232326;
+            border-radius: 16px;
+            padding: 20px;
+            flex: 1.1;
+        }
+        .section-title {
+            font-size: 10.5px;
+            color: #ea4c89;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .step-row { display: flex; gap: 12px; }
+        .step-num {
+            width: 22px;
+            height: 22px;
+            background: #1e1e22;
+            border: 1px solid #2d2d35;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            color: #888;
+            font-weight: bold;
+        }
+        .step-text h5 { font-size: 11.5px; font-weight: 700; }
+        .step-text p { font-size: 10px; color: #686870; margin-top: 2px; line-height: 1.4; }
+
+        .time-picker-wrapper {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a1e;
+            border: 1px solid #2d2d35;
+            padding: 6px 12px;
+            border-radius: 8px;
+            width: fit-content;
+        }
+        .time-label { font-size: 10px; color: #a0a0ab; font-weight: 600; }
+        .time-input {
+            background: #232329;
+            color: #ffffff;
+            border: 1px solid #3f3f46;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            outline: none;
+            color-scheme: dark;
+            cursor: pointer;
+        }
+
+        .action-btn {
+            background: #ea4c89;
+            color: #fff;
+            width: 100%;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(234, 76, 137, 0.3);
+            transition: opacity 0.2s;
+            margin-top: 12px;
+        }
+        .action-btn:hover { opacity: 0.9; }
+
+        .right-bottom-box {
+            background: #141416;
+            border: 1px solid #232326;
+            border-radius: 16px;
+            padding: 20px;
+            flex: 1.1;
+            display: flex;
+            flex-direction: column;
+        }
+        .profile-row-right { display: flex; justify-content: space-between; align-items: flex-start; }
+        .profile-name { font-size: 17px; font-weight: 700; }
+        .profile-stats { display: flex; gap: 20px; margin-top: 12px; }
+        .stat-meta { font-size: 13px; font-weight: 700; }
+        .stat-meta span { display: block; font-size: 9px; color: #686870; font-weight: 500; margin-top: 2px; text-transform: uppercase; }
+
+        .testimonial-box {
+            background: #1a1a1e;
+            border-left: 3px solid #ea4c89;
+            padding: 12px;
+            border-radius: 4px 12px 12px 4px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #d1d1db;
+            margin-top: auto;
+        }
+        .testimonial-user { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+        .testi-avatar { width: 20px; height: 20px; background: #ea4c89; border-radius: 50%; display:flex; justify-content:center; align-items:center; font-size:10px;}
+
+        /* FLOOR BAR INFO */
+        .floor-bar {
+            grid-column: 1 / span 3;
+            background: #141416;
+            border: 1px solid #232326;
+            border-radius: 16px;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+        .floor-item { display: flex; align-items: center; gap: 10px; }
+        .floor-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #2a2a30;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ea4c89;
+            font-size: 12px;
+        }
+        .floor-meta h6 { font-size: 10.5px; font-weight: 700; }
+        .floor-meta p { font-size: 9px; color: #686870; margin-top: 1px; }
+        .floor-right-text { font-size: 11px; color: #83838e; font-weight: 500; }
+        .floor-right-text span { color: #ea4c89; font-weight: 700; }
+
+        /* ================= MODAL KUSTOM: DISTRAKSI CEK SALDO ================= */
+        .saldo-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .saldo-card {
+            background: #141416;
+            border: 2px solid #ea4c89;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(234, 76, 137, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chat-bubble-pink {
+            background-color: #ea4c89;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 12px 28px;
+            border-radius: 20px;
+            border-bottom-right-radius: 2px; /* Aksen ekor balon chat */
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(234, 76, 137, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .saldo-card p {
+            color: #9aa0a6;
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .btn-saldo-oke {
+            background: #ffffff;
+            color: #141416;
+            border: none;
+            padding: 10px 32px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(255,255,255,0.1);
+        }
+        .btn-saldo-oke:hover {
+            background: #ea4c89;
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(234, 76, 137, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="intro-overlay" id="introOverlay">
+        <div class="venom-container">
+            <div class="neon-glow-bg"></div>
+
+            <div class="side-left">
+                <svg width="500" height="400" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 50,220 C 120,250 210,180 260,205 C 200,160 110,140 40,180" stroke="#ff94b8" stroke-width="3" fill="none"/>
+                    <path d="M 70,200 C 130,220 180,190 220,205" stroke="#ffffff" stroke-width="1.5" fill="none"/>
+                    <path d="M 120,210 L 105,170 L 135,203" fill="#000" stroke="#ff94b8" stroke-width="2"/>
+                    <path d="M 180,205 L 170,150 L 195,198" fill="#000" stroke="#ff94b8" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div class="center-piece">
+                <svg width="600" height="400" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gothGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="30%" stop-color="#ff94b8"/>
+                            <stop offset="70%" stop-color="#ea4c89"/>
+                            <stop offset="100%" stop-color="#3a0418"/>
+                        </linearGradient>
+                    </defs>
+                    
+                    <g transform="translate(225, 0)">
+                        <path d="M 75,230 C 75,230 20,180 20,150 C 20,120 50,110 75,140 C 100,110 130,120 130,150 C 130,180 75,230 75,230 Z" fill="#141416" stroke="#ea4c89" stroke-width="4"/>
+                        <path d="M 71,40 L 79,40 L 79,120 L 87,120 L 87,128 L 79,128 L 79,250 L 75,275 L 71,250 L 71,128 L 63,128 L 63,120 L 71,120 Z" fill="#e1e1e1" stroke="#000" stroke-width="2"/>
+                        <circle cx="75" cy="55" r="5" fill="#ea4c89"/>
+                        <path d="M 75,230 C 73,260 77,290 75,320" fill="#ea4c89"/>
+                        <circle cx="75" cy="322" r="3" fill="#ea4c89"/>
+                    </g>
+
+                    <text x="210" y="235" text-anchor="end" fill="url(#gothGrad)" stroke="#000000" stroke-width="4" font-size="62" class="goth-text">CINTA</text>
+                    
+                    <text x="390" y="235" text-anchor="start" fill="url(#gothGrad)" stroke="#000000" stroke-width="4" font-size="62" class="goth-text">BELLA</text>
+                </svg>
+            </div>
+
+            <div class="side-right">
+                <svg width="500" height="400" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 450,220 C 380,250 290,180 240,205 C 300,160 390,140 460,180" stroke="#ff94b8" stroke-width="3" fill="none"/>
+                    <path d="M 430,200 C 370,220 320,190 280,205" stroke="#ffffff" stroke-width="1.5" fill="none"/>
+                    <path d="M 380,210 L 395,170 L 365,203" fill="#000" stroke="#ff94b8" stroke-width="2"/>
+                    <path d="M 320,205 L 330,150 L 305,198" fill="#000" stroke="#ff94b8" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div class="sparkles">
+                <svg width="800" height="500" viewBox="0 0 800 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 210,130 Q 210,145 195,145 Q 210,145 210,160 Q 210,145 225,145 Q 210,145 210,130 Z" fill="#fff"/>
+                    <path d="M 580,120 Q 580,135 565,135 Q 580,135 580,150 Q 580,135 595,135 Q 580,135 580,120 Z" fill="#ea4c89"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-bujuk" id="boxBujuk">
+        <div class="neon-heart">❤️</div>
+        <h1>Sayang, Jangan Cemberut Lagi Dong... 🥺</h1>
+        <p class="desc-bujuk">
+            Dunia aku langsung sepi kalau kamu diemin kayak gini. Marahnya udahan ya cantik? Aku punya kejutan halaman rahasia yang spesial banget cuma buat kamu. Klik tombol di bawah yuk! 👇🏻✨
+        </p>
+
+        <div class="btn-container">
+            <button class="btn-yes" onclick="keHalamanUtama()">Iya, Udah Nggak Marah Lagi Senja-ku 💖</button>
+            <button class="btn-no" id="btnGamau" onmouseover="lari()">Gak Mau! Pokoknya Masih Ngambek! 😜</button>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="boxCarrd">
+        <div class="dash-box panel-left">
+            <div>
+                <div class="brand-logo">🦋 KISS<span>KILL</span></div>
+                <div class="main-headline">BELLA.<br>SAYANG.<br><span>GOOD VIBES.</span></div>
+                <div class="sub-headline">kamu itu sayangku, cintaku dan princess kecilku jadi jangan biarkan moodmu jelek ya sayangku, kamu harus bahagia terus sama aku apapun itu akan aku usahakan sayang. sekarang sayang mau apa ? akan aku usahakan! 🥰</div>
+                
+                <div class="avatar-group">
+                    <div class="avatar-circle">🧸</div>
+                    <div class="avatar-circle">👑</div>
+                    <div class="avatar-circle">💖</div>
+                    <div class="avatar-circle avatar-plus">+</div>
+                </div>
+            </div>
+
+            <div class="game-list">
+                <div class="section-title" style="margin-bottom: 6px;">Play & Date Together</div>
+                <div class="game-item">
+                    <div class="game-icon">🎮</div>
+                    <div class="game-info">
+                        <h4>VALORANT DATE</h4>
+                        <p>Siap pasang badan dan jagain kamu sampai menang!</p>
+                    </div>
+                </div>
+                <div class="game-item">
+                    <div class="game-icon">🧸</div>
+                    <div class="game-info">
+                        <h4>siap untuk</h4>
+                        <p>Ngebangun istana kecil yang lucu bareng kamu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-center">
+            <div class="center-title">KISSKILL</div>
+            <div class="center-subtitle">Bella Company. Your Playtime, Better.</div>
+            <div class="center-tags">
+                <div class="tag-item">✨ Pemilik Hatiku</div>
+                <div class="tag-item">🌸 Ter-Imut di Dunia</div>
+                <div class="tag-item">🔒 Anti-Ngambek Club</div>
+            </div>
+        </div>
+
+        <div class="panel-right">
+            <div class="right-top-box">
+                <div class="section-title">How It Works (Biar Ga Ngambek)</div>
+                <div class="steps-container">
+                    <div class="step-row">
+                        <div class="step-num">1</div>
+                        <div class="step-text">
+                            <h5>CHOOSE YOUR REWARD</h5>
+                            <p>Pilih seblak, UANG, es krim, fresh flower, BONEKA, JALAN JALAN, atau pelukan paling hangat.</p>
+                        </div>
+                    </div>
+                    <div class="step-row">
+                        <div class="step-num">2</div>
+                        <div class="step-text">
+                            <h5>BOOK THE DATE</h5>
+                            <p>Tentukan jam berapa pangeranmu ini harus jemput kamu di rumah.</p>
+                            <div class="time-picker-wrapper">
+                                <span class="time-label">⏰ Jam Jemput:</span>
+                                <input type="time" id="jamJemputan" class="time-input" value="19:00">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="action-btn" onclick="tampilkanDistraksiSaldo()">KLAIM JAJAN + MANJA SEKARANG ➔</button>
+            </div>
+
+            <div class="right-bottom-box">
+                <div class="profile-row-right">
+                    <div>
+                        <div class="profile-name">BELLA SAYANG ✦</div>
+                        <div class="center-subtitle" style="margin-top: 2px;">★ CHIEF OF CUDDLE OFFICER</div>
+                    </div>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-meta">5.0/5.0 <span>Tingkat Kelucuan</span></div>
+                    <div class="stat-meta">∞ INF <span>Kadar Cinta Aku</span></div>
+                </div>
+
+                <div class="testimonial-box">
+                    "udahan ya sayang ngambeknya hihi aku uda dimarahin ibu gara gara bikin kamu marah sayangg maafin aku ya sayang, I love you forever. ❤️"
+                    <div class="testimonial-user">
+                        <div class="testi-avatar">🤵🏻‍♂️</div>
+                        <span style="font-size: 10px; color:#fff; font-weight:600;">Pawang Terbaikmu ⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="floor-bar">
+            <div class="floor-item">
+                <div class="floor-icon">🛡️</div>
+                <div class="floor-meta">
+                    <h6>SAFE & SECURE RELATIONSHIP</h6>
+                    <p>Garansi dilindungi dari segala bentuk rindu berat dan kesepian.</p>
+                </div>
+            </div>
+            <div class="floor-item">
+                <div class="floor-icon">❤️</div>
+                <div class="floor-meta">
+                    <h6>REAL TENDER CONNECTION</h6>
+                    <p>Rasa sayang murni, tulus, tanpa batas, dan siap siaga 24/7.</p>
+                </div>
+            </div>
+            <div class="floor-right-text">MORE THAN A BOOST. <span>IT'S YOUR VIBE.</span></div>
+        </div>
+    </div>
+
+    <div class="saldo-modal-overlay" id="saldoModal">
+        <div class="saldo-card">
+            <div class="chat-bubble-pink">Cek Saldo Sayang...</div>
+            <p>aku uda tf sayangg, silahkan chek out sesukamu<br><strong style="color: #ea4c89;">Status: AMAN & UNLIMITED! ✨</strong></p>
+            <button class="btn-saldo-oke" onclick="lanjutKeWhatsApp()">Oke</button>
+        </div>
+    </div>
+
+    <script>
+        const kataRayuan = [
+            "✉️ Maafin aku ya cintaku...",
+            "💌 I love you, Bella Sayang!",
+            "✉️ Senyum manisnya dong cantikk...",
+            "💌 Jangan sedih lagi ya kesayangan",
+            "✉️ Kamu adalah dunianya aku ✨",
+            "💌 Kangen banget pengen manjain kamu",
+            "✉️ Siap beliin seblak + jajan sepuasnya! 🌸",
+            "💌 Hatiku cuma dikunci buat Bella sorangan ❤️",
+            "✉️ Jangan diemin aku ya sayang 🥺",
+            "💌 Hugs and kisses virtual buat ratuku 🎀"
+        ];
+
+        function buatPartikelRomantis() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('romantic-particle');
+            bubble.innerText = kataRayuan[Math.floor(Math.random() * kataRayuan.length)];
+            
+            bubble.style.left = Math.random() * 85 + "vw";
+            bubble.style.animationDuration = (Math.random() * 3 + 4.5) + "s";
+            bubble.style.fontSize = (Math.random() * 4 + 11.5) + "px"; 
+            bubble.style.color = Math.random() > 0.5 ? "#ea4c89" : "#ffb8d1";
+            bubble.style.textShadow = "0 0 10px rgba(234, 76, 137, 0.5)";
+            
+            document.body.appendChild(bubble);
+            setTimeout(() => { bubble.remove(); }, 6500);
+        }
+        setInterval(buatPartikelRomantis, 600);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const intro = document.getElementById('introOverlay');
+            const boxBujuk = document.getElementById('boxBujuk');
+
+            setTimeout(() => {
+                intro.style.opacity = '0';
+                setTimeout(() => {
+                    intro.style.display = 'none';
+                    boxBujuk.style.display = 'block';
+                    setTimeout(() => { boxBujuk.style.opacity = '1'; }, 50);
+                }, 800);
+            }, 3200);
+        });
+
+        function lari() {
+            const btn = document.getElementById('btnGamau');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - 40);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - 40);
+            btn.style.position = 'absolute';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function keHalamanUtama() {
+            const boxBujuk = document.getElementById('boxBujuk');
+            const boxCarrd = document.getElementById('boxCarrd');
+
+            boxBujuk.style.opacity = '0';
+            boxBujuk.style.transform = 'scale(0.9) translateY(-30px)';
+            
+            setTimeout(() => {
+                boxBujuk.style.display = 'none';
+                boxCarrd.style.display = 'grid'; 
+                setTimeout(() => {
+                    boxCarrd.style.opacity = '1';
+                    boxCarrd.style.transform = 'scale(1)';
+                }, 50);
+            }, 500);
+        }
+
+        /* ================= LOGIKA INTERAKSI BARU ================= */
+        // Langkah 1: Tampilkan Modal Pop-up Cek Saldo Terlebih Dahulu
+        function tampilkanDistraksiSaldo() {
+            const modal = document.getElementById('saldoModal');
+            modal.style.display = 'flex';
+        }
+
+        // Langkah 2: Setelah 'Oke' Diklik, Arahkan ke WhatsApp
+        function lanjutKeWhatsApp() {
+            // Sembunyikan modal kembali
+            document.getElementById('saldoModal').style.display = 'none';
+
+            // Eksekusi pengiriman data teks ke WA cowok
+            const nomorCowok = ""; 
+            const jamTerpilih = document.getElementById('jamJemputan').value || "19:00";
+            const teksPesan = `Halo Sayang! 🌸\n\nAku udah nggak ngambek lagi dong, hehe. Sekarang aku mau klaim reward jajan + manja dari pacar terbaikku tercinta!\n\nJemput aku jam ${jamTerpilih} ya sayang! Ditunggu kedatangannya! 🥰❤️`;
+            const teksUrl = encodeURIComponent(teksPesan);
+            window.open(`https://wa.me/${nomorCowok}?text=${teksUrl}`, '_blank');
+        }
+    </script>
+</body>
+</html>
